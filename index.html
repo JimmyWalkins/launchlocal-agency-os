@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LaunchLocal AI Agency OS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; }
+  .card { transition: all 0.2s; }
+  .card:hover { transform: translateY(-2px); }
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-7xl mx-auto p-6">
+    <header class="mb-8 flex justify-between items-center">
+      <div>
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">LaunchLocal Agency OS</h1>
+        <p class="text-slate-400 text-sm">AI-powered lead gen → preview → outreach → convert → deploy on autopilot</p>
+      </div>
+      <div class="text-right text-sm text-slate-500">Prototype • Integrate with your lead generator</div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+      <div class="bg-slate-900 rounded-xl p-4 border border-slate-800">
+        <div class="text-2xl font-bold text-cyan-400">128</div>
+        <div class="text-xs text-slate-400">Leads in pipeline</div>
+      </div>
+      <div class="bg-slate-900 rounded-xl p-4 border border-slate-800">
+        <div class="text-2xl font-bold text-emerald-400">24</div>
+        <div class="text-xs text-slate-400">Active sequences</div>
+      </div>
+      <div class="bg-slate-900 rounded-xl p-4 border border-slate-800">
+        <div class="text-2xl font-bold text-amber-400">7</div>
+        <div class="text-xs text-slate-400">Previews generated</div>
+      </div>
+      <div class="bg-slate-900 rounded-xl p-4 border border-slate-800">
+        <div class="text-2xl font-bold text-purple-400">3</div>
+        <div class="text-xs text-slate-400">Paid clients live</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Leads -->
+      <div class="lg:col-span-2 bg-slate-900 rounded-2xl border border-slate-800 p-5">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="font-semibold">Lead Pipeline</h2>
+          <button onclick="importLeads()" class="text-xs bg-cyan-600 hover:bg-cyan-500 px-3 py-1 rounded-lg">Import from Lead Generator</button>
+        </div>
+        <div id="leads" class="space-y-3 max-h-96 overflow-auto"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="space-y-4">
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5">
+          <h2 class="font-semibold mb-3">AI Asset Preview Agent</h2>
+          <select id="leadSelect" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm mb-3"></select>
+          <button onclick="generatePreview()" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 py-2 rounded-lg text-sm font-medium">Generate Website + Ads Preview</button>
+          <div id="previewResult" class="mt-3 text-xs text-slate-400"></div>
+        </div>
+
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5">
+          <h2 class="font-semibold mb-3">Auto Cold Contact</h2>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded"> Email sequence (Resend/SendGrid)</label>
+            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded"> SMS sequence (Twilio)</label>
+            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded"> AI responder on reply</label>
+          </div>
+          <button onclick="startSequence()" class="w-full mt-3 bg-emerald-600 hover:bg-emerald-500 py-2 rounded-lg text-sm">Start Outreach for Selected</button>
+        </div>
+
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5">
+          <h2 class="font-semibold mb-3">Paid Client Autopilot</h2>
+          <button onclick="convertAndDeploy()" class="w-full bg-purple-600 hover:bg-purple-500 py-2 rounded-lg text-sm">Convert → Build Website + Deploy + Ads + Local SEO</button>
+          <div id="deployResult" class="mt-3 text-xs text-slate-400"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 bg-slate-900 rounded-2xl border border-slate-800 p-5 text-sm text-slate-400">
+      <h3 class="font-semibold text-slate-200 mb-2">Architecture Notes (for full build)</h3>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><strong>Lead Generator:</strong> Import via CSV/API or scrape Google Maps (Outscraper, Apollo, or custom).</li>
+        <li><strong>Cold Contact:</strong> Twilio for SMS (TCPA compliant – consent required), Resend/SendGrid for email. AI drafts personalized messages. Reply detection → AI agent continues conversation.</li>
+        <li><strong>Asset Preview Agent:</strong> AI generates website mockups (v0.dev / Lovable / custom), ad creatives, SEO audit PDF, local ranking report. Shareable link for prospect.</li>
+        <li><strong>On Paid Conversion:</strong> Stripe webhook → trigger: AI builds site (Next.js + Tailwind templates), deploy via Vercel API, create Google/Facebook campaigns via their APIs (with approval gates), local SEO (Google Business Profile API, citations, schema).</li>
+        <li><strong>Autopilot:</strong> Agents monitor performance, optimize bids, generate content, request reviews, report weekly.</li>
+      </ul>
+      <p class="mt-3">This prototype simulates the flow. Full version needs API keys, compliance, and human approval for spend/actions.</p>
+    </div>
+  </div>
+
+<script>
+const sampleLeads = [
+  { id: 1, name: "Bakersfield Roofing Co", city: "Bakersfield", niche: "Roofing", score: 92, status: "New", email: "owner@bkroof.com", phone: "+16615550101" },
+  { id: 2, name: "Valley HVAC Pros", city: "Bakersfield", niche: "HVAC", score: 88, status: "Contacted", email: "info@valleyhvac.com", phone: "+16615550102" },
+  { id: 3, name: "Kern County Plumbing", city: "Bakersfield", niche: "Plumbing", score: 85, status: "Preview Sent", email: "hello@kernplumb.com", phone: "+16615550103" },
+  { id: 4, name: "Desert Landscaping", city: "Bakersfield", niche: "Landscaping", score: 79, status: "New", email: "desk@desertland.com", phone: "+16615550104" },
+];
+
+function renderLeads() {
+  const el = document.getElementById('leads');
+  const sel = document.getElementById('leadSelect');
+  el.innerHTML = sampleLeads.map(l => `
+    <div class="card bg-slate-800/50 rounded-xl p-3 border border-slate-700 flex justify-between items-center">
+      <div>
+        <div class="font-medium">${l.name}</div>
+        <div class="text-xs text-slate-400">${l.city} • ${l.niche} • Score ${l.score}</div>
+      </div>
+      <span class="text-xs px-2 py-1 rounded-full ${l.status === 'New' ? 'bg-cyan-900 text-cyan-300' : l.status === 'Contacted' ? 'bg-amber-900 text-amber-300' : 'bg-emerald-900 text-emerald-300'}">${l.status}</span>
+    </div>
+  `).join('');
+  sel.innerHTML = sampleLeads.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+}
+
+function importLeads() {
+  alert('In full version: connect your lead generator (CSV, API, or Google Maps scrape). Leads imported and scored.');
+  sampleLeads.push({ id: 5, name: "New Imported Lead", city: "Bakersfield", niche: "Electrician", score: 90, status: "New", email: "new@example.com", phone: "+16615550105" });
+  renderLeads();
+}
+
+function generatePreview() {
+  const id = document.getElementById('leadSelect').value;
+  const lead = sampleLeads.find(l => l.id == id);
+  document.getElementById('previewResult').innerHTML = `
+    <div class="p-2 bg-slate-800 rounded">Generating AI preview for <strong>${lead.name}</strong>...<br>
+    ✅ Website mockup created<br>
+    ✅ Google/Facebook ad creatives generated<br>
+    ✅ Local SEO opportunity report ready<br>
+    <a href="#" class="text-cyan-400">Share preview link →</a></div>
+  `;
+  lead.status = "Preview Sent";
+  renderLeads();
+}
+
+function startSequence() {
+  alert('Outreach sequence started: personalized email + SMS drafted by AI, sent via Resend + Twilio. AI agent will auto-respond to replies (with human escalation).');
+  const id = document.getElementById('leadSelect').value;
+  const lead = sampleLeads.find(l => l.id == id);
+  lead.status = "Contacted";
+  renderLeads();
+}
+
+function convertAndDeploy() {
+  const id = document.getElementById('leadSelect').value;
+  const lead = sampleLeads.find(l => l.id == id);
+  document.getElementById('deployResult').innerHTML = `
+    <div class="p-2 bg-slate-800 rounded text-emerald-300">
+      Client converted!<br>
+      ✅ Website built from preview + deployed to Vercel<br>
+      ✅ Google Ads campaign created (paused pending approval)<br>
+      ✅ Facebook Ads campaign created<br>
+      ✅ Local SEO tasks queued (GBP optimize, citations, schema)<br>
+      Autopilot agents activated.
+    </div>
+  `;
+  lead.status = "Paid / Live";
+  renderLeads();
+}
+
+renderLeads();
+</script>
+</body>
+</html>
